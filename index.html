@@ -5,6 +5,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 <style>
 
@@ -113,7 +114,7 @@ input.unsure{outline:2px solid #f39c12!important;background:#fff0d6!important}
 <div class="app">
 <div class="top"><div class="top1"><h1>샘플 데이터 분석 프로그램</h1><span id="ver"></span><span id="saved"></span><button id="bHelp">❓ 사용법</button></div>
 <div id="log" hidden></div>
-<div class="acts"><button class="p" id="bPNG">🖼 이미지(PNG)로 저장</button><button class="p" id="bPDF">📄 PDF로 저장</button><button class="p" id="bPrint2">🖨 인쇄</button><span class="mobwrap"><button class="p" id="bMob">📱 모바일 이미지</button><div id="mob" hidden><button id="mOne">긴 이미지 한 장<small>스크롤해서 보기 좋음</small></button><button id="mSplit">화면 크기로 나눠서 여러 장<small>카톡·문자 전송에 좋음</small></button></div></span><span class="sep"></span>
+<div class="acts"><button class="p" id="bPNG">🖼 이미지(PNG)로 저장</button><button class="p" id="bPDF">📄 PDF로 저장</button><button class="p" id="bPrint2">🖨 인쇄</button><span class="mobwrap"><button class="p" id="bMob">📱 모바일 이미지</button><div id="mob" hidden><button id="mOne">긴 이미지 한 장<small>스크롤해서 보기 좋음</small></button><button id="mSplit">화면 크기로 나눠서 여러 장 (ZIP)<small>한 번에 받기 · 카톡 전송 순서대로 번호 정리</small></button></div></span><span class="sep"></span>
 <button id="bSave">작업 파일 저장</button><label>작업 파일 열기<input type="file" id="fJson" accept=".json" hidden></label><button id="bTpl">📥 엑셀 기본 양식 받기</button><label>엑셀 양식 불러오기<input type="file" id="fXlsx" accept=".xlsx,.xlsm" hidden></label><span class="sep"></span><button id="bEx">예시 데이터</button><button id="bNew">새로 시작</button></div>
 <div class="tabs"><button data-t="pSet">① 기본 설정</button><button data-t="pData">② 시편 데이터</button><button data-t="pText">③ 보고서 문구</button><button data-t="pPrev">④ 보고서 미리보기</button></div></div>
 <div class="pane" id="pSet" hidden></div><div class="pane" id="pData" hidden></div><div class="pane" id="pText" hidden></div>
@@ -371,8 +372,8 @@ function charts(A,S){
 }
 
 // ================= APP =================
-const APP_VERSION='1.12.0', APP_DATE='2026-11-19';
-const CHANGELOG=[['1.12.0','2026-12-01','「📱 모바일 이미지」 저장 추가(스마트폰 화면 폭 1080px에 맞춘 배치, 긴 이미지 한 장 또는 화면 크기로 나눈 여러 장), 위치별 분포에 「폭 방향(좌·중·우) 비교」 표와 로트별 프로파일 겹침 그래프 추가'],['1.11.0','2026-11-20','오른쪽 위 「❓ 사용법」 버튼 추가: 실제 화면 스크린샷과 번호 표시로 단계별 사용 방법 안내(처음 방문 시 자동 표시)'],['1.10.1','2026-11-20','엑셀 기본 양식을 가로 배열로 변경: 차수별로 행 = 로트, 열 = 시편 번호, 왼쪽 중량 표 · 오른쪽 두께 표(화면의 시편 데이터 표와 같은 배치). 입력돼 있는 값도 함께 담아 내려받음'],['1.10.0','2026-11-20','「엑셀 기본 양식 받기」 버튼 추가: 현재 차수·로트·시편 설정대로 채워진 입력 양식(xlsx)을 내려받아 측정값을 입력한 뒤 [엑셀 양식 불러오기]로 올리면 자동 입력(차수 수·로트 수·시편 수도 파일 기준으로 자동 설정)'],['1.9.0','2026-11-20','차수 추가·삭제 기능(최대 8개): 시료 수량 설정의 「＋ 차수 추가」 버튼, 보고서의 모든 표·그래프·분석이 차수 개수에 맞춰 자동 확장(비교·분석은 첫 차수 대비 마지막 차수 기준)'],['1.8.1','2026-11-20','프로그램 이름을 「샘플 데이터 분석 프로그램」으로 변경, 보고서 제목을 「(제품명) 샘플 데이터 분석 결과 보고」로 변경'],['1.8.0','2026-11-20','이미지·PDF·인쇄 시 「자동 생성 문구」 안내 숨김, PDF·인쇄 2쪽부터 매 쪽 상단(로고 왼쪽)에 보고서 제목·목표 정보 머리글 반복'],['1.7.1','2026-11-20','PDF·인쇄 쪽 배치 개선: 장마다 새 쪽으로 넘기던 규칙 제거(부록만 새 쪽), 큰 그래프 묶음은 그래프 행 단위로 나눠 빈 공간 최소화'],['1.7.0','2026-11-20','회사 로고 추가(보고서 우측 상단, 인쇄·PDF 매 쪽 우측 상단), PDF·인쇄 시 제목과 표·그래프가 떨어지거나 잘리는 문제 수정(제목+내용 묶음, 긴 표는 행 단위로 나누고 머리행 반복)'],['1.6.0','2026-11-20','히트맵 4개를 한 화면(2×2)에 표시, 이미지·PDF 저장 속도 개선(한 번에 변환·재사용), 인쇄 기능 추가 및 A4 인쇄 레이아웃(섹션별 쪽 나눔, 표·그래프 잘림 방지, 쪽 번호) 적용'],['1.5.0','2026-11-20','보고서 글씨 크기 확대(임원 보고용), 로트별 평균 그래프 오차막대 잘림 수정, 히트맵 숫자 크게·색 대비 개선(두께 진한 색), 분포 비교에 자동 분석(CV·Cpk 해석) 추가, 용어 설명 표 추가'],['1.4.0','2026-11-19','첫 화면을 ① 기본 설정으로 변경, 밀도 허용범위(± g/cm³) 입력 추가 및 규격 이내 비율·Cpk·그래프 규격선 표시'],['1.3.0','2026-11-19','개별값 관리도를 차수·항목별 4개 그래프로 분리(선 겹침 해소, 선 이름·값 라벨 표시, 규격 범위 음영, 로트 단위 눈금), 사진 인식 기능 제거'],['1.2.0','2026-11-19','그래프 색 변경(목표 초록 점선·상한 빨강·하한 파랑), 표면 상태·웹 밀림 → 「특이사항」 칸으로 분리(항목 추가·삭제 가능)'],['1.1.0','2026-11-19','중량·두께 허용범위(규격) 입력 추가 및 규격 이내 비율·Cpk 표시, 밀도(g/cm³ = 중량/두께×0.001, 소수점 3자리) 표시, 주의사항·추가 점검 기준 입력 및 보고서 반영'],['1.0.0','2026-11-19','최초 배포: 시편 데이터 입력, 보고서 미리보기, PNG·PDF 내보내기, 엑셀 양식 불러오기, 작업 저장/불러오기']];
+const APP_VERSION='1.12.1', APP_DATE='2026-11-19';
+const CHANGELOG=[['1.12.1','2026-12-01','모바일 이미지: 표·그래프·문단 중간에서 잘리지 않도록 나눔 방식 개선, 여러 장을 ZIP 하나로 한 번에 저장(파일 이름 01·02… 순번, 카카오톡 전송 순서 안내 포함)'],['1.12.0','2026-12-01','「📱 모바일 이미지」 저장 추가(스마트폰 화면 폭 1080px에 맞춘 배치, 긴 이미지 한 장 또는 화면 크기로 나눈 여러 장), 위치별 분포에 「폭 방향(좌·중·우) 비교」 표와 로트별 프로파일 겹침 그래프 추가'],['1.11.0','2026-11-20','오른쪽 위 「❓ 사용법」 버튼 추가: 실제 화면 스크린샷과 번호 표시로 단계별 사용 방법 안내(처음 방문 시 자동 표시)'],['1.10.1','2026-11-20','엑셀 기본 양식을 가로 배열로 변경: 차수별로 행 = 로트, 열 = 시편 번호, 왼쪽 중량 표 · 오른쪽 두께 표(화면의 시편 데이터 표와 같은 배치). 입력돼 있는 값도 함께 담아 내려받음'],['1.10.0','2026-11-20','「엑셀 기본 양식 받기」 버튼 추가: 현재 차수·로트·시편 설정대로 채워진 입력 양식(xlsx)을 내려받아 측정값을 입력한 뒤 [엑셀 양식 불러오기]로 올리면 자동 입력(차수 수·로트 수·시편 수도 파일 기준으로 자동 설정)'],['1.9.0','2026-11-20','차수 추가·삭제 기능(최대 8개): 시료 수량 설정의 「＋ 차수 추가」 버튼, 보고서의 모든 표·그래프·분석이 차수 개수에 맞춰 자동 확장(비교·분석은 첫 차수 대비 마지막 차수 기준)'],['1.8.1','2026-11-20','프로그램 이름을 「샘플 데이터 분석 프로그램」으로 변경, 보고서 제목을 「(제품명) 샘플 데이터 분석 결과 보고」로 변경'],['1.8.0','2026-11-20','이미지·PDF·인쇄 시 「자동 생성 문구」 안내 숨김, PDF·인쇄 2쪽부터 매 쪽 상단(로고 왼쪽)에 보고서 제목·목표 정보 머리글 반복'],['1.7.1','2026-11-20','PDF·인쇄 쪽 배치 개선: 장마다 새 쪽으로 넘기던 규칙 제거(부록만 새 쪽), 큰 그래프 묶음은 그래프 행 단위로 나눠 빈 공간 최소화'],['1.7.0','2026-11-20','회사 로고 추가(보고서 우측 상단, 인쇄·PDF 매 쪽 우측 상단), PDF·인쇄 시 제목과 표·그래프가 떨어지거나 잘리는 문제 수정(제목+내용 묶음, 긴 표는 행 단위로 나누고 머리행 반복)'],['1.6.0','2026-11-20','히트맵 4개를 한 화면(2×2)에 표시, 이미지·PDF 저장 속도 개선(한 번에 변환·재사용), 인쇄 기능 추가 및 A4 인쇄 레이아웃(섹션별 쪽 나눔, 표·그래프 잘림 방지, 쪽 번호) 적용'],['1.5.0','2026-11-20','보고서 글씨 크기 확대(임원 보고용), 로트별 평균 그래프 오차막대 잘림 수정, 히트맵 숫자 크게·색 대비 개선(두께 진한 색), 분포 비교에 자동 분석(CV·Cpk 해석) 추가, 용어 설명 표 추가'],['1.4.0','2026-11-19','첫 화면을 ① 기본 설정으로 변경, 밀도 허용범위(± g/cm³) 입력 추가 및 규격 이내 비율·Cpk·그래프 규격선 표시'],['1.3.0','2026-11-19','개별값 관리도를 차수·항목별 4개 그래프로 분리(선 겹침 해소, 선 이름·값 라벨 표시, 규격 범위 음영, 로트 단위 눈금), 사진 인식 기능 제거'],['1.2.0','2026-11-19','그래프 색 변경(목표 초록 점선·상한 빨강·하한 파랑), 표면 상태·웹 밀림 → 「특이사항」 칸으로 분리(항목 추가·삭제 가능)'],['1.1.0','2026-11-19','중량·두께 허용범위(규격) 입력 추가 및 규격 이내 비율·Cpk 표시, 밀도(g/cm³ = 중량/두께×0.001, 소수점 3자리) 표시, 주의사항·추가 점검 기준 입력 및 보고서 반영'],['1.0.0','2026-11-19','최초 배포: 시편 데이터 입력, 보고서 미리보기, PNG·PDF 내보내기, 엑셀 양식 불러오기, 작업 저장/불러오기']];
 const DEF=JSON.parse(document.getElementById('def').textContent);
 const KEY='oxyfelt-report-app-v1';
 function toGrid(list,L,n){const g=[],t=[];for(let l=0;l<L;l++){g.push([]);t.push([]);for(let p=0;p<n;p++){const x=list[l*n+p]||[null,null];g[l].push(x[0]);t[l].push(x[1])}}return{g,t}}
@@ -494,20 +495,44 @@ async function capture(){const key=JSON.stringify(ST);if(CAP&&CAP.key===key)retu
     const W=190,H=263,pagePx=c.width*H/W;CAP={key,canvas:c,cuts:pageCuts(rep,scale,pagePx)};return CAP}finally{document.body.classList.remove('capturing');restore()}}
 // ---------- 📱 모바일 이미지 ----------
 const MW=540,MSCALE=2; // 540px 배치 × 2배 = 폭 1080px (스마트폰 화면용)
+function mobileCuts(rep,scale,target,maxH){// 모바일용: 내용이 잘리지 않도록 경계에서만 나눔(필요하면 장 높이를 늘림)
+  const top=rep.getBoundingClientRect().top,B=el=>(el.getBoundingClientRect().bottom-top+6)*scale,TT=el=>(el.getBoundingClientRect().top-top)*scale;
+  const blocks=[...rep.querySelectorAll(':scope > header, :scope > section > *')];
+  const big=blocks.map(B);
+  const fine=[];rep.querySelectorAll('tr, .chimg, figcaption, li, .box, .grid2, .verdict, .ana, .notes, .caution, p.cap, h3.sub').forEach(el=>{if(el.closest('thead')||el.offsetParent===null)return;fine.push(B(el))});
+  // 제목(h2/h3) 바로 뒤에서는 자르지 않도록 제목 끝 위치는 제외
+  const heads=new Set([...rep.querySelectorAll('h2,h3')].map(B));
+  const ok=v=>![...heads].some(h=>Math.abs(h-v)<2);
+  const cand=[...new Set([...big,...fine])].filter(ok).sort((a,b)=>a-b);
+  const total=rep.scrollHeight*scale,cuts=[0];let pos=0;
+  while(pos<total-2){if(total-pos<=target*1.15){cuts.push(total);break}
+    const lim=pos+target;let cut=Math.max(...big.filter(e=>ok(e)&&e>pos+target*0.6&&e<=lim),-1);
+    if(cut<0)cut=Math.max(...cand.filter(e=>e>pos+target*0.45&&e<=lim),-1);
+    if(cut<0)cut=Math.min(...cand.filter(e=>e>lim&&e<=pos+maxH),Infinity);
+    if(!isFinite(cut))cut=Math.max(...cand.filter(e=>e>pos+10&&e<=pos+maxH),-1);
+    if(cut<=pos)cut=Math.min(pos+maxH,total);cuts.push(cut);pos=cut}
+  return cuts}
 async function resizePlots(){const ds=[...$('#rep').querySelectorAll('.js-plotly-plot')];await Promise.all(ds.map(d=>{try{return Plotly.Plots.resize(d)}catch(e){return null}}));await nextFrame()}
 async function captureMobile(){tab('pPrev');if(!preview())throw new Error('데이터를 먼저 입력해 주세요');lastKey='';CAP=null;await nextFrame();
   document.body.classList.add('mobile','capturing');await resizePlots();let restore=()=>{};
   try{restore=await chartsToImages($('#rep'),2);await nextFrame();const rep=$('#rep');
     const c=await html2canvas(rep,{scale:MSCALE,backgroundColor:'#ffffff',useCORS:true,logging:false,imageTimeout:0,removeContainer:true,windowWidth:MW+40});
-    const cuts=pageCuts(rep,MSCALE,c.width*1.9);return{c,cuts}}
+    const cuts=mobileCuts(rep,MSCALE,c.width*1.9,c.width*3.0);return{c,cuts}}
   finally{restore();document.body.classList.remove('mobile','capturing');await resizePlots()}}
 async function exportMobile(split){if(!window.html2canvas)return msg('이미지 변환 모듈을 불러오지 못했습니다(인터넷 연결 확인)');$('#mob').hidden=true;busy(true,'모바일용 이미지 만드는 중…');
   try{const {c,cuts}=await captureMobile();const base=fname('png').replace('_보고서_','_보고서_모바일_');
     if(!split){busy(true,'파일 만드는 중…');const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.9));busy(false);await saveFile(base.replace(/\.png$/,'.jpg'),blob);return}
-    const n=cuts.length-1;for(let i=0;i<n;i++){busy(true,`이미지 나누는 중… (${i+1}/${n})`);const y0=cuts[i],h=Math.ceil(cuts[i+1]-y0),pad=Math.round(24*MSCALE);
+    const n=cuts.length-1,pad=Math.round(24*MSCALE),stem=(ST.info.prd?ST.info.prd.replace(/[\\/:*?"<>|]/g,'')+'_':'')+'샘플데이터분석_보고서',dt=(ST.info.date||new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10));
+    const files=[];
+    for(let i=0;i<n;i++){busy(true,`이미지 나누는 중… (${i+1}/${n})`);const y0=cuts[i],h=Math.ceil(cuts[i+1]-y0);
       const s=document.createElement('canvas');s.width=c.width;s.height=h+pad*2;const g=s.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,s.width,s.height);g.drawImage(c,0,y0,c.width,h,0,pad,c.width,h);
       g.fillStyle='#888';g.font=`${12*MSCALE}px 'Noto Sans KR',sans-serif`;g.textAlign='right';g.fillText(`${i+1} / ${n}`,s.width-pad,s.height-pad/2.5);
-      const blob=await new Promise(r=>s.toBlob(r,'image/jpeg',0.9));busy(false);await saveFile(base.replace(/\.png$/,`_${String(i+1).padStart(2,'0')}.jpg`),blob);await new Promise(r=>setTimeout(r,350))}}
+      files.push({name:`${String(i+1).padStart(2,'0')}_${stem}_${dt}_${i+1}of${n}.jpg`,blob:await new Promise(r=>s.toBlob(r,'image/jpeg',0.9))});await nextFrame()}
+    if(window.JSZip){busy(true,'압축 파일 만드는 중…');const zip=new JSZip();const t0=Date.now()-n*60000;
+      files.forEach((f,i)=>zip.file(f.name,f.blob,{date:new Date(t0+i*60000),binary:true}));
+      zip.file('00_보내는 순서 안내.txt',`${stem} (${dt}) 모바일 이미지 ${n}장\r\n\r\n파일 이름 앞의 번호(01, 02 …) 순서대로 보면 됩니다.\r\n\r\n[카카오톡 PC] 압축을 푼 폴더에서 이름순으로 정렬 → 01번부터 차례로 선택(또는 Ctrl+A) → 채팅창으로 끌어다 놓기\r\n[카카오톡 모바일] 압축을 풀면 사진 날짜가 01번부터 1분 간격으로 저장되어 있어, 사진 선택 화면에서 01번부터 순서대로 누르면 그 순서로 전송됩니다.\r\n`,{date:new Date(t0-60000)});
+      const blob=await zip.generateAsync({type:'blob',compression:'STORE'});busy(false);await saveFile(`${stem}_모바일_${dt}_${n}장.zip`,blob)}
+    else{busy(false);msg('압축 모듈을 불러오지 못해 한 장씩 저장합니다');for(const f of files){await saveFile(f.name,f.blob);await new Promise(r=>setTimeout(r,350))}}}
   catch(e){msg('모바일 이미지 만들기 실패: '+e.message)}finally{busy(false)}}
 $('#bMob').onclick=()=>{$('#mob').hidden=!$('#mob').hidden};$('#mOne').onclick=()=>exportMobile(false);$('#mSplit').onclick=()=>exportMobile(true);
 document.addEventListener('click',e=>{if(!e.target.closest('#mob')&&e.target.id!=='bMob')$('#mob').hidden=true});
@@ -610,7 +635,7 @@ const HELP=[
  ['기본 설정 — 목표와 시료 수량 정하기','s1',['제품명·작성일·작성자와 목표 중량·두께, 허용범위(중량·두께·밀도)를 입력합니다. 아래에 규격 범위와 목표 밀도가 자동 계산되어 표시됩니다.','차수마다 이름, 로트(채취) 수, 로트당 시편 수를 입력합니다. 입력한 수만큼 데이터 입력 칸이 만들어집니다.','「＋ 차수 추가」로 3차, 4차…를 늘릴 수 있습니다(최대 8개). 오른쪽 「삭제」를 두 번 누르면 차수가 지워집니다.'],'기본 스펙 외에 따로 확인할 기준은 같은 화면 아래 「주의사항 · 추가 점검 기준」에 적으면 보고서에 표시됩니다.'],
  ['시편 데이터 입력 — 직접 입력 또는 엑셀','s2',['입력할 차수를 고릅니다.','표에 중량(gsm)과 두께(t)를 입력합니다. 엑셀에서 여러 칸을 복사해 첫 칸에 붙여넣기(Ctrl+V)하면 한 번에 들어가고, Enter·방향키로 칸을 이동합니다.','엑셀로 입력하려면 「📥 엑셀 기본 양식 받기」로 양식을 내려받습니다. 차수별로 행 = 로트, 열 = 시편, 왼쪽 중량 표 · 오른쪽 두께 표로 되어 있습니다.','양식에 값을 넣고 저장한 뒤 「엑셀 양식 불러오기」로 올리면 차수·로트·시편 수까지 자동으로 맞춰서 입력됩니다.'],'입력한 내용은 이 PC의 브라우저에 자동 저장됩니다(오른쪽 위 「자동 저장됨」 표시).'],
  ['보고서 문구 작성 (선택)','s3',['결론을 적습니다. 비워 두면 수치로 만든 자동 문구가 들어갑니다.','표면 상태·웹 밀림 등 수치 외 관찰 내용은 「특이사항」에 차수별로 적습니다. 행 추가·삭제가 가능합니다.'],'달성된 것·남은 과제는 한 줄에 한 항목, "제목: 내용"으로 쓰면 제목이 굵게 표시됩니다. 다음 조치 표도 같은 탭에 있습니다.'],
- ['보고서 확인과 저장·인쇄','s4',['「④ 보고서 미리보기」 탭에서 완성된 보고서를 확인합니다.','「이미지(PNG)로 저장」은 보고서 전체를 한 장의 이미지로, 「PDF로 저장」은 A4 쪽으로 나눠 저장합니다. 「인쇄」 창에서 대상을 「PDF로 저장」으로 고르면 글자가 가장 선명한 PDF가 만들어집니다. 카카오톡 등으로 공유할 때는 「📱 모바일 이미지」를 쓰면 스마트폰 화면 폭에 맞춘 이미지(한 장 또는 여러 장)로 저장됩니다.'],'인쇄·PDF에는 매 쪽 오른쪽 위에 회사 로고가, 2쪽부터는 보고서 제목이 자동으로 들어갑니다.'],
+ ['보고서 확인과 저장·인쇄','s4',['「④ 보고서 미리보기」 탭에서 완성된 보고서를 확인합니다.','「이미지(PNG)로 저장」은 보고서 전체를 한 장의 이미지로, 「PDF로 저장」은 A4 쪽으로 나눠 저장합니다. 「인쇄」 창에서 대상을 「PDF로 저장」으로 고르면 글자가 가장 선명한 PDF가 만들어집니다. 카카오톡 등으로 공유할 때는 「📱 모바일 이미지」를 쓰면 스마트폰 화면 폭에 맞춘 이미지로 저장됩니다. 여러 장은 ZIP 하나로 받아지고, 파일 이름 앞 번호(01, 02…) 순서대로 보내면 됩니다.'],'인쇄·PDF에는 매 쪽 오른쪽 위에 회사 로고가, 2쪽부터는 보고서 제목이 자동으로 들어갑니다.'],
  ['작업 저장 · 다른 PC로 옮기기 · 업데이트','s5',['「작업 파일 저장」으로 입력 내용 전체를 파일로 저장하고, 다른 PC에서 「작업 파일 열기」로 이어서 작업합니다.','「예시 데이터」는 사용법 확인용 예시를 불러오고, 「새로 시작」(두 번 누름)은 목표값만 남기고 빈 양식으로 시작합니다.','버전 표시를 누르면 업데이트 내역이 보입니다. 새 버전이 배포되면 화면 위에 안내가 뜨고, 새로고침하면 바로 적용됩니다.'],'입력 데이터는 서버로 전송되지 않고 각자의 브라우저에만 저장됩니다. 공용 PC에서는 작업 후 「작업 파일 저장」을 권장합니다.']];
 function openHelp(){let IM={};try{IM=JSON.parse(document.getElementById('helpimg').textContent)}catch(e){}
   $('#hBody').innerHTML='<div class="hnav">'+HELP.map((s,i)=>`<a href="#" data-go="h${i}">${i+1}. ${s[0].split(' — ')[0]}</a>`).join('')+'</div>'+HELP.map(([t,k,steps,tip],i)=>`<div class="hstep" id="h${i}"><h3><span>${i+1}</span>${t}</h3>${IM[k]?`<img src="${IM[k]}" alt="${t} 화면">`:''}<ol>${steps.map(s=>`<li>${s}</li>`).join('')}</ol>${tip?`<div class="htip">💡 ${tip}</div>`:''}</div>`).join('');
