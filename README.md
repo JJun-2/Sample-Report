@@ -10,3 +10,8 @@
 ## 파일
 - `index.html` — 프로그램 본체
 - `version.json` — 현재 배포 버전 (새 버전 안내에 사용)
+
+
+## 라이선스
+
+Copyright (c) 2026 JJun-2. All rights reserved. 배포·자동 업데이트를 위해 공개되어 있으며, 허락 없는 복사·수정·재배포는 금지입니다. 자세한 내용은 [LICENSE](LICENSE) 를 보세요.
